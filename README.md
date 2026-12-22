@@ -2,7 +2,7 @@
 
 A demo dashboard that records heartbeat and failure signals from automated agents, turns repeated failures into one open incident, and keeps a trail of who acknowledged and resolved it.
 
-**Live application: https://bamaboy101.github.io/agentguard-ai/** (open it in any browser: no login, no installation, no local server).
+**Live application:** https://bamaboy101.github.io/agentguard-ai/ (open it in any browser: no login, no installation, no local server).
 
 [![CI](https://github.com/Bamaboy101/agentguard-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Bamaboy101/agentguard-ai/actions/workflows/ci.yml)
 [![Browser Acceptance](https://github.com/Bamaboy101/agentguard-ai/actions/workflows/e2e.yml/badge.svg)](https://github.com/Bamaboy101/agentguard-ai/actions/workflows/e2e.yml)
@@ -42,7 +42,7 @@ Built with React and Tailwind loaded from CDNs, a Cloudflare Worker (Hono) and C
 | Part | Address |
 |---|---|
 | Frontend | https://bamaboy101.github.io/agentguard-ai/ |
-| Backend API | https://agentguard-api.marketmesh-api.workers.dev |
+| Backend API base | `https://agentguard-api.marketmesh-api.workers.dev` |
 | API health | https://agentguard-api.marketmesh-api.workers.dev/api/health |
 
 ### Test and serve locally
@@ -161,7 +161,7 @@ See also [docs/security.md](docs/security.md).
 
 One recorded browser acceptance run: https://github.com/Bamaboy101/agentguard-ai/actions/runs/43515486863
 
-All runs, Playwright HTML reports, screenshots and diagnostics: **https://github.com/Bamaboy101/agentguard-ai/actions**
+All runs, Playwright HTML reports, screenshots and diagnostics: https://github.com/Bamaboy101/agentguard-ai/actions
 
 ### Run the browser tests (not verified)
 
