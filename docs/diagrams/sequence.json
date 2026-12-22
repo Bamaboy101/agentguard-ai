@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "From failures to audit trail",
+    "locale": "en",
+    "output": "sequence.html",
+    "quality_profile": "showcase",
+    "repository": {"url": "https://github.com/Bamaboy101/agentguard-ai", "revision": "a2a5b183de83ff42482a944d2740950be31112b2"}
+  },
+  "participants": [
+    {"id": "dash", "type": "frontend", "label": "Dashboard", "sublabel": "browser page", "sources": [{"path": "apps/web/index.html", "line": 186, "end_line": 202}]},
+    {"id": "guard", "type": "security", "label": "Request guard", "sublabel": "guard.ts", "sources": [{"path": "apps/api/src/guard.ts", "line": 68, "end_line": 114}]},
+    {"id": "api", "type": "backend", "label": "Worker routes", "sublabel": "index.ts", "sources": [{"path": "apps/api/src/index.ts", "line": 176, "end_line": 203}]},
+    {"id": "d1", "type": "database", "label": "Cloudflare D1", "sublabel": "events, incidents", "sources": [{"path": "apps/api/schema.sql", "line": 11, "end_line": 36}]}
+  ],
+  "segments": [
+    {"from": 150, "to": 610, "label": "A failure is reported"},
+    {"from": 630, "to": 920, "label": "A person reviews it"}
+  ],
+  "messages": [
+    {"from": "dash", "to": "guard", "y": 190, "label": "POST /api/demo/failure", "variant": "emphasis", "citations": [{"path": "apps/web/index.html", "line": 186, "end_line": 192}]},
+    {"from": "guard", "to": "dash", "y": 240, "label": "Over limit: 429 or 413", "variant": "return", "note": "Over 120 a minute or 512 KiB declared", "citations": [{"path": "apps/api/src/guard.ts", "line": 89, "end_line": 106}]},
+    {"from": "guard", "to": "api", "y": 310, "label": "Pass with session id", "variant": "security", "citations": [{"path": "apps/api/src/guard.ts", "line": 71, "end_line": 75}]},
+    {"from": "api", "to": "d1", "y": 355, "label": "Insert failure event", "variant": "emphasis", "citations": [{"path": "apps/api/src/index.ts", "line": 182, "end_line": 184}]},
+    {"from": "api", "to": "d1", "y": 400, "label": "Count last 10 minutes", "citations": [{"path": "apps/api/src/index.ts", "line": 186, "end_line": 189}]},
+    {"from": "api", "to": "d1", "y": 445, "label": "3 or more: find open incident", "citations": [{"path": "apps/api/src/index.ts", "line": 190, "end_line": 193}]},
+    {"from": "api", "to": "d1", "y": 490, "label": "None open: create incident", "variant": "emphasis", "detail": "The check looks for status open only, so a later failure after acknowledgement can open another incident.", "citations": [{"path": "apps/api/src/index.ts", "line": 191, "end_line": 197}]},
+    {"from": "api", "to": "dash", "y": 545, "label": "Reply ok", "variant": "return", "note": "Sent even when a D1 write failed", "citations": [{"path": "apps/api/src/index.ts", "line": 201, "end_line": 202}]},
+    {"from": "dash", "to": "guard", "y": 670, "label": "POST ack or resolve", "variant": "emphasis", "citations": [{"path": "apps/web/index.html", "line": 194, "end_line": 202}]},
+    {"from": "guard", "to": "api", "y": 715, "label": "Same checks passed", "variant": "security", "citations": [{"path": "apps/api/src/index.ts", "line": 8}]},
+    {"from": "api", "to": "dash", "y": 765, "label": "400 if actor is missing", "variant": "return", "citations": [{"path": "apps/api/src/index.ts", "line": 105, "end_line": 107}, {"path": "apps/api/src/index.ts", "line": 122, "end_line": 124}]},
+    {"from": "api", "to": "d1", "y": 820, "label": "Set status, add audit row", "variant": "emphasis", "citations": [{"path": "apps/api/src/index.ts", "line": 111, "end_line": 114}, {"path": "apps/api/src/index.ts", "line": 128, "end_line": 131}]},
+    {"from": "api", "to": "dash", "y": 870, "label": "Reply with new status", "variant": "return", "citations": [{"path": "apps/api/src/index.ts", "line": 132}]}
+  ]
+}
