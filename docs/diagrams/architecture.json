@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "AgentGuard AI architecture",
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "repository": {"url": "https://github.com/Bamaboy101/agentguard-ai", "revision": "a2a5b183de83ff42482a944d2740950be31112b2"}
+  },
+  "layout": {"mode": "auto"},
+  "components": [
+    {"id": "pages", "type": "cloud", "label": "GitHub Pages", "sublabel": "Publishes one HTML file", "sources": [{"path": ".github/workflows/pages.yml", "line": 37, "end_line": 55}]},
+    {"id": "dash", "type": "frontend", "label": "Dashboard", "sublabel": "apps/web/index.html", "sources": [{"path": "apps/web/index.html", "line": 44, "end_line": 56}, {"path": "apps/web/index.html", "line": 151, "end_line": 168}]},
+    {"id": "guard", "type": "security", "label": "Request guard", "sublabel": "Session, rate, size, CORS", "sources": [{"path": "apps/api/src/guard.ts", "line": 68, "end_line": 114}]},
+    {"id": "intake", "type": "backend", "label": "Event routes", "sublabel": "Heartbeat, stop, failure", "sources": [{"path": "apps/api/src/index.ts", "line": 47, "end_line": 63}, {"path": "apps/api/src/index.ts", "line": 148, "end_line": 203}]},
+    {"id": "review", "type": "backend", "label": "Review routes", "sublabel": "Lists, ack, resolve", "sources": [{"path": "apps/api/src/index.ts", "line": 94, "end_line": 146}]},
+    {"id": "d1", "type": "database", "label": "Cloudflare D1", "sublabel": "4 tables", "detail": "Tables: services, events, incidents and actions.", "sources": [{"path": "apps/api/schema.sql", "line": 1, "end_line": 36}]}
+  ],
+  "boundaries": [
+    {"kind": "region", "label": "Cloudflare Worker (Hono)", "wraps": ["guard", "intake", "review"]}
+  ],
+  "connections": [
+    {"from": "pages", "to": "dash", "label": "Serves page", "citations": [{"path": ".github/workflows/pages.yml", "line": 37, "end_line": 55}]},
+    {"from": "dash", "to": "guard", "label": "HTTPS API calls", "variant": "emphasis", "detail": "The page sends `x-demo-session` once the Worker has issued one.", "citations": [{"path": "apps/web/index.html", "line": 38, "end_line": 56}]},
+    {"from": "guard", "to": "intake", "label": "Signals", "variant": "emphasis", "citations": [{"path": "apps/api/src/index.ts", "line": 8}, {"path": "apps/api/src/index.ts", "line": 176, "end_line": 203}]},
+    {"from": "guard", "to": "review", "label": "Reviews", "citations": [{"path": "apps/api/src/index.ts", "line": 8}, {"path": "apps/api/src/index.ts", "line": 104, "end_line": 136}]},
+    {"from": "intake", "to": "d1", "label": "Record events", "variant": "emphasis", "citations": [{"path": "apps/api/src/index.ts", "line": 182, "end_line": 197}]},
+    {"from": "review", "to": "d1", "label": "Read and audit", "citations": [{"path": "apps/api/src/index.ts", "line": 111, "end_line": 114}, {"path": "apps/api/src/index.ts", "line": 141}]}
+  ],
+  "cards": [
+    {"dot": "amber", "title": "Behaviour to know", "items": [
+      "3 failures in 10 minutes open a burst-failure incident for that session.",
+      "Database errors are logged and write routes still reply ok.",
+      "There is no login. The services list is shared by all visitors."
+    ]},
+    {"dot": "slate", "title": "In the repo but not wired in", "items": [
+      "apps/api/src/engine.ts is used by the unit tests only.",
+      "The n8n heartbeat template still targets port 4001."
+    ]}
+  ]
+}
